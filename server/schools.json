@@ -1,0 +1,190 @@
+[
+  {
+    "id": "sch-my0v3riv",
+    "name": "Horizon Robotics Academy",
+    "code": "HORI-RIV",
+    "schoolType": "Combined Academy",
+    "ownerUserId": "u-my0v3riv",
+    "ownerName": "Thandi Mokoena",
+    "ownerEmail": "admin_52650@horizonrobotics.org",
+    "region": "Gauteng North",
+    "city": "Cape Town",
+    "phone": "+27 21 555 0140",
+    "billingCycle": "monthly",
+    "paidAddonIds": [],
+    "extraBranchesPurchased": 0,
+    "branchIds": [
+      "br-my0v3riv"
+    ],
+    "websiteMode": "external_link",
+    "externalWebsiteUrl": "https://example-academy.org",
+    "subscriptionStatus": "active",
+    "lastPaymentRef": "PAY-MY0V3RIV",
+    "lastPaymentAmountZar": 1499,
+    "paidAt": "2026-12-24T01:07:33.271Z",
+    "createdAt": "2026-12-24T01:07:33.271Z"
+  },
+  {
+    "id": "sch-my0v3866",
+    "name": "Horizon STEM Academy",
+    "code": "HORI-865",
+    "schoolType": "Combined Academy",
+    "ownerUserId": "u-my0v3865",
+    "ownerName": "Thandi Mokoena",
+    "ownerEmail": "admin_27969@horizonstem.org",
+    "region": "Gauteng North",
+    "city": "Cape Town",
+    "phone": "+27 21 555 0140",
+    "billingCycle": "monthly",
+    "paidAddonIds": [
+      "addon-online-courses",
+      "addon-qr-attendance"
+    ],
+    "extraBranchesPurchased": 0,
+    "branchIds": [
+      "br-my0v3866"
+    ],
+    "websiteMode": "external_link",
+    "externalWebsiteUrl": "https://example-academy.org",
+    "subscriptionStatus": "active",
+    "lastPaymentRef": "PAY-MY0V3865",
+    "lastPaymentAmountZar": 2197,
+    "paidAt": "2026-12-24T01:07:08.190Z",
+    "createdAt": "2026-12-24T01:07:08.190Z"
+  },
+  {
+    "id": "sch-my0v2u0h",
+    "name": "Horizon STEM Academy",
+    "code": "HORI-U0H",
+    "schoolType": "Combined Academy",
+    "ownerUserId": "u-my0v2u0h",
+    "ownerName": "Thandi Mokoena",
+    "ownerEmail": "admin_09637@horizonstem.org",
+    "region": "Gauteng North",
+    "city": "Cape Town",
+    "phone": "+27 21 555 0140",
+    "billingCycle": "monthly",
+    "paidAddonIds": [
+      "addon-online-courses",
+      "addon-qr-attendance"
+    ],
+    "extraBranchesPurchased": 0,
+    "branchIds": [
+      "br-my0v2u0h"
+    ],
+    "websiteMode": "external_link",
+    "externalWebsiteUrl": "https://example-academy.org",
+    "subscriptionStatus": "active",
+    "lastPaymentRef": "PAY-MY0V2U0H",
+    "lastPaymentAmountZar": 2197,
+    "paidAt": "2026-12-24T01:06:49.841Z",
+    "createdAt": "2026-12-24T01:06:49.841Z"
+  },
+  {
+    "id": "sch-my0v1shy",
+    "name": "Horizon STEM Academy",
+    "code": "HORI-SHY",
+    "schoolType": "Combined Academy",
+    "ownerUserId": "u-my0v1shx",
+    "ownerName": "Thandi Mokoena",
+    "ownerEmail": "admin_60676@horizonstem.org",
+    "region": "Gauteng North",
+    "city": "Cape Town",
+    "phone": "+27 21 555 0140",
+    "billingCycle": "monthly",
+    "paidAddonIds": [],
+    "extraBranchesPurchased": 0,
+    "branchIds": [
+      "br-my0v1shy"
+    ],
+    "websiteMode": "external_link",
+    "externalWebsiteUrl": "https://example-academy.org",
+    "subscriptionStatus": "active",
+    "lastPaymentRef": "PAY-MY0V1SHY",
+    "lastPaymentAmountZar": 1499,
+    "paidAt": "2026-12-24T01:06:01.222Z",
+    "createdAt": "2026-12-24T01:06:01.222Z"
+  },
+  {
+    "id": "sch-steam4kids",
+    "name": "STEAM4Kids National Network",
+    "code": "S4K-HQ",
+    "schoolType": "STEM Center",
+    "ownerUserId": "u-super",
+    "ownerName": "Thandiwe Nkosi",
+    "ownerEmail": "thandiwe@steam4kids.example",
+    "region": "Gauteng North",
+    "city": "Pretoria",
+    "phone": "+27 12 555 0110",
+    "billingCycle": "annual",
+    "paidAddonIds": [
+      "addon-multi-branch",
+      "addon-mobile-portal",
+      "addon-online-courses",
+      "addon-qr-attendance",
+      "addon-zoom-live",
+      "addon-gmeet-live",
+      "addon-cbse-exam",
+      "addon-behaviour-records",
+      "addon-two-factor-auth",
+      "addon-screen-guard",
+      "addon-gemini-assistant",
+      "addon-whatsapp-chat",
+      "addon-api-integrations",
+      "addon-billing"
+    ],
+    "extraBranchesPurchased": 3,
+    "branchIds": [
+      "br-gn",
+      "br-lp",
+      "br-wc",
+      "br-kzn"
+    ],
+    "websiteMode": "built_in_homepage",
+    "customHomePage": {
+      "theme": "editorial",
+      "eyebrow": "STEAM4Kids · National Network",
+      "headline": "One workspace for learning, robotics, and school leadership.",
+      "subheadline": "Protected STEAM video courses, interactive coding studios, and role-scoped analytics across all four campuses.",
+      "primaryCtaLabel": "Open Innovator Hub",
+      "heroImageUrl": "/src/assets/images/home_theme_editorial_1798067367333.jpg",
+      "footerNote": "STEAM4Kids National Network · Enterprise Campus Plan"
+    },
+    "subscriptionStatus": "active",
+    "lastPaymentRef": "PAY-HQ-2026-001",
+    "lastPaymentAmountZar": 38990,
+    "paidAt": "2026-01-12T08:30:00Z",
+    "createdAt": "2026-01-10T08:00:00Z"
+  },
+  {
+    "id": "sch-horizon",
+    "name": "Horizon Maths & Science Academy",
+    "code": "HMSA-01",
+    "schoolType": "Combined Academy",
+    "ownerUserId": "u-admin-horizon",
+    "ownerName": "Naledi Phiri",
+    "ownerEmail": "naledi@horizonacademy.example",
+    "region": "Western Cape",
+    "city": "Stellenbosch",
+    "phone": "+27 21 555 0240",
+    "billingCycle": "monthly",
+    "paidAddonIds": [
+      "addon-online-courses",
+      "addon-qr-attendance",
+      "addon-cbse-exam",
+      "addon-behaviour-records",
+      "addon-multi-branch"
+    ],
+    "extraBranchesPurchased": 1,
+    "branchIds": [
+      "br-hmsa-1"
+    ],
+    "websiteMode": "external_link",
+    "externalWebsiteUrl": "https://horizonacademy.example.org",
+    "subscriptionStatus": "active",
+    "lastPaymentRef": "PF-884210",
+    "lastPaymentAmountZar": 3693,
+    "paidAt": "2026-12-20T09:00:00Z",
+    "createdAt": "2026-09-14T10:00:00Z"
+  }
+]

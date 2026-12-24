@@ -1,0 +1,341 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity & validation primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerified() && request.auth.token.email == 'ntwanaenyani@gmail.com';
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userRole() in ['super_admin', 'admin']
+      );
+    }
+
+    function isStaff() {
+      return isAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userRole() in ['regional_manager', 'teacher']
+      );
+    }
+
+    function isBilling() {
+      return isAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userRole() == 'billing_officer'
+      );
+    }
+
+    function isValidRole(role) {
+      return role in ['super_admin', 'admin', 'regional_manager', 'teacher', 'learner', 'parent', 'billing_officer'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'status', 'region']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'nickname', 'role', 'status', 'region', 'avatarEmoji', 'avatarUrl', 'bio', 'points', 'streakDays', 'courseIds', 'appIds', 'linkedLearnerIds', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120 &&
+        (!('nickname' in data) || (data.nickname is string && data.nickname.size() <= 60)) &&
+        isValidRole(data.role) &&
+        data.status in ['active', 'disabled'] &&
+        data.region is string && data.region.size() <= 80 &&
+        (!('avatarEmoji' in data) || (data.avatarEmoji is string && data.avatarEmoji.size() <= 16)) &&
+        (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500)) &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+        (!('points' in data) || (data.points is number && data.points >= 0 && data.points <= 1000000)) &&
+        (!('streakDays' in data) || (data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 3650)) &&
+        (!('courseIds' in data) || (data.courseIds is list && data.courseIds.size() <= 30 && (data.courseIds.size() == 0 || data.courseIds[0] is string))) &&
+        (!('appIds' in data) || (data.appIds is list && data.appIds.size() <= 30 && (data.appIds.size() == 0 || data.appIds[0] is string))) &&
+        (!('linkedLearnerIds' in data) || (data.linkedLearnerIds is list && data.linkedLearnerIds.size() <= 15 && (data.linkedLearnerIds.size() == 0 || data.linkedLearnerIds[0] is string)));
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['email', 'pushEnabled']) &&
+        data.keys().hasOnly(['email', 'phone', 'guardianConsent', 'pushEnabled', 'updatedAt']) &&
+        data.email is string && data.email.size() <= 160 &&
+        data.pushEnabled is bool &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        (!('guardianConsent' in data) || data.guardianConsent is bool);
+    }
+
+    function isValidSteamApp(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'category', 'url', 'enabled']) &&
+        data.keys().hasOnly(['id', 'name', 'description', 'category', 'url', 'enabled', 'launchCount', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.description is string && data.description.size() <= 240 &&
+        data.category in ['Coding', 'Robotics', 'Design', 'Science', 'Maths', 'Skills'] &&
+        data.url is string && data.url.size() <= 300 && data.url.matches('^https://.*') &&
+        data.enabled is bool &&
+        (!('launchCount' in data) || (data.launchCount is number && data.launchCount >= 0));
+    }
+
+    function isValidContentItem(data) {
+      return data.keys().hasAll(['id', 'title', 'kind', 'courseName', 'region', 'authorId', 'status']) &&
+        data.keys().hasOnly(['id', 'title', 'kind', 'courseName', 'region', 'authorId', 'authorName', 'summary', 'body', 'dueDate', 'status', 'views', 'completions', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.kind in ['course', 'lesson', 'homework', 'quiz'] &&
+        data.courseName is string && data.courseName.size() <= 100 &&
+        data.region is string && data.region.size() <= 80 &&
+        data.authorId is string && data.authorId.size() <= 128 &&
+        data.status in ['published', 'draft', 'archived'] &&
+        (!('authorName' in data) || (data.authorName is string && data.authorName.size() <= 120)) &&
+        (!('summary' in data) || (data.summary is string && data.summary.size() <= 500)) &&
+        (!('body' in data) || (data.body is string && data.body.size() <= 5000)) &&
+        (!('dueDate' in data) || (data.dueDate is string && data.dueDate.size() <= 40)) &&
+        (!('views' in data) || (data.views is number && data.views >= 0)) &&
+        (!('completions' in data) || (data.completions is number && data.completions >= 0));
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'title', 'body', 'targetRole', 'severity', 'senderId']) &&
+        data.keys().hasOnly(['id', 'title', 'body', 'targetRole', 'targetRegion', 'targetUserId', 'severity', 'senderId', 'senderName', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() >= 2 && data.body.size() <= 400 &&
+        data.targetRole is string && data.targetRole.size() <= 40 &&
+        data.severity in ['info', 'success', 'warning'] &&
+        data.senderId is string && data.senderId.size() <= 128 &&
+        (!('targetRegion' in data) || (data.targetRegion is string && data.targetRegion.size() <= 80)) &&
+        (!('targetUserId' in data) || (data.targetUserId is string && data.targetUserId.size() <= 128)) &&
+        (!('senderName' in data) || (data.senderName is string && data.senderName.size() <= 120));
+    }
+
+    function isValidSession(data) {
+      return data.keys().hasAll(['id', 'userId', 'userName', 'role', 'region', 'device', 'status']) &&
+        data.keys().hasOnly(['id', 'userId', 'userName', 'role', 'region', 'device', 'currentView', 'status', 'durationMinutes', 'lastActiveAt']) &&
+        isValidId(data.id) &&
+        data.userId is string && data.userId.size() <= 128 &&
+        data.userName is string && data.userName.size() <= 120 &&
+        data.role is string && data.role.size() <= 40 &&
+        data.region is string && data.region.size() <= 80 &&
+        data.device in ['Desktop', 'Mobile', 'Tablet'] &&
+        data.status in ['active', 'idle', 'revoked'] &&
+        (!('currentView' in data) || (data.currentView is string && data.currentView.size() <= 80)) &&
+        (!('durationMinutes' in data) || (data.durationMinutes is number && data.durationMinutes >= 0));
+    }
+
+    function isValidInvoice(data) {
+      return data.keys().hasAll(['id', 'accountCode', 'learnerName', 'amountZar', 'status', 'dueDate']) &&
+        data.keys().hasOnly(['id', 'accountCode', 'learnerId', 'learnerName', 'parentId', 'courseName', 'amountZar', 'status', 'dueDate']) &&
+        isValidId(data.id) &&
+        data.accountCode is string && data.accountCode.size() <= 40 &&
+        data.learnerName is string && data.learnerName.size() <= 120 &&
+        data.amountZar is number && data.amountZar >= 0 && data.amountZar <= 1000000 &&
+        data.status in ['paid', 'pending', 'overdue'] &&
+        data.dueDate is string && data.dueDate.size() <= 40 &&
+        (!('learnerId' in data) || (data.learnerId is string && data.learnerId.size() <= 128)) &&
+        (!('parentId' in data) || (data.parentId is string && data.parentId.size() <= 128)) &&
+        (!('courseName' in data) || (data.courseName is string && data.courseName.size() <= 100));
+    }
+
+    function isValidMeeting(data) {
+      return data.keys().hasAll(['id', 'requesterId', 'requesterName', 'topic', 'preferredDate', 'status']) &&
+        data.keys().hasOnly(['id', 'requesterId', 'requesterName', 'learnerName', 'topic', 'preferredDate', 'region', 'status']) &&
+        isValidId(data.id) &&
+        data.requesterId is string && data.requesterId.size() <= 128 &&
+        data.requesterName is string && data.requesterName.size() <= 120 &&
+        data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 160 &&
+        data.preferredDate is string && data.preferredDate.size() <= 40 &&
+        data.status in ['requested', 'approved', 'declined'] &&
+        (!('learnerName' in data) || (data.learnerName is string && data.learnerName.size() <= 120)) &&
+        (!('region' in data) || (data.region is string && data.region.size() <= 80));
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorId', 'actorName', 'action', 'target']) &&
+        data.keys().hasOnly(['id', 'actorId', 'actorName', 'action', 'target', 'detail', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.actorId is string && data.actorId.size() <= 128 &&
+        data.actorName is string && data.actorName.size() <= 120 &&
+        data.action is string && data.action.size() <= 120 &&
+        data.target is string && data.target.size() <= 160 &&
+        (!('detail' in data) || (data.detail is string && data.detail.size() <= 300));
+    }
+
+    function hasNoContactPii(text) {
+      return !(text.matches('.*[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}.*')) &&
+        !(text.matches('.*[0-9]([ \\t().\\-]*[0-9]){6,}.*'));
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['id', 'senderId', 'senderName', 'recipientId', 'subject', 'body']) &&
+        data.keys().hasOnly(['id', 'senderId', 'senderName', 'recipientId', 'recipientName', 'subject', 'body', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.senderId is string && data.senderId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() <= 120 &&
+        data.recipientId is string && data.recipientId.size() <= 128 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 140 && hasNoContactPii(data.subject) &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 1500 && hasNoContactPii(data.body) &&
+        (!('recipientName' in data) || (data.recipientName is string && data.recipientName.size() <= 120));
+    }
+
+    // Users collection (publicly scoped metadata; NO PII stored here)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin() || isStaff());
+      allow list: if isAdmin() || isStaff();
+      allow create: if isValidId(userId) && isVerified() && isValidUserProfile(incoming()) && (
+        (isOwner(userId) && incoming().uid == userId && (incoming().role == 'learner' || isBootstrapAdmin())) ||
+        isAdmin()
+      );
+      allow update: if isValidId(userId) && isVerified() && isValidUserProfile(incoming()) && (
+        isAdmin() ||
+        (
+          isOwner(userId) &&
+          incoming().uid == existing().uid &&
+          incoming().displayName == existing().displayName &&
+          incoming().role == existing().role &&
+          incoming().status == existing().status &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'avatarEmoji', 'avatarUrl', 'bio', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+
+      // Isolated PII subcollection
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create, update: if isValidId(userId) && isValidId(docId) && isVerified() && isValidUserPrivate(incoming()) && (isOwner(userId) || isAdmin());
+        allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+      }
+    }
+
+    // Curated STEAM apps catalog
+    match /apps/{appId} {
+      allow get: if isValidId(appId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(appId) && isAdmin() && isValidSteamApp(incoming());
+      allow update: if isValidId(appId) && isVerified() && isValidSteamApp(incoming()) && (
+        isAdmin() ||
+        (incoming().diff(existing()).affectedKeys().hasOnly(['launchCount', 'updatedAt']))
+      );
+      allow delete: if isValidId(appId) && isAdmin();
+    }
+
+    // Courses, lessons, homework, and quizzes
+    match /content/{contentId} {
+      allow get: if isValidId(contentId) && isSignedIn() && (existing().status == 'published' || isStaff());
+      allow list: if isSignedIn() && (resource.data.status == 'published' || isStaff());
+      allow create: if isValidId(contentId) && isStaff() && isValidContentItem(incoming()) && incoming().authorId == request.auth.uid;
+      allow update: if isValidId(contentId) && isVerified() && isValidContentItem(incoming()) && (
+        isAdmin() ||
+        (isStaff() && existing().authorId == request.auth.uid && incoming().authorId == existing().authorId) ||
+        (incoming().diff(existing()).affectedKeys().hasOnly(['views', 'completions', 'updatedAt']))
+      );
+      allow delete: if isValidId(contentId) && (isAdmin() || (isStaff() && existing().authorId == request.auth.uid));
+    }
+
+    // Push & in-app notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn() && (
+        isAdmin() ||
+        existing().targetRole == 'all' ||
+        existing().targetUserId == request.auth.uid ||
+        existing().senderId == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.targetRole == 'all' ||
+        resource.data.targetUserId == request.auth.uid ||
+        resource.data.senderId == request.auth.uid
+      );
+      allow create: if isValidId(notificationId) && isStaff() && isValidNotification(incoming()) && incoming().senderId == request.auth.uid;
+      allow delete: if isValidId(notificationId) && isAdmin();
+    }
+
+    // Active sessions for admin analytics console
+    match /sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isAdmin() || resource.data.userId == request.auth.uid;
+      allow create: if isValidId(sessionId) && isVerified() && isValidSession(incoming()) && incoming().userId == request.auth.uid;
+      allow update: if isValidId(sessionId) && isVerified() && isValidSession(incoming()) && (
+        isAdmin() ||
+        (existing().userId == request.auth.uid && incoming().userId == existing().userId && existing().status != 'revoked' && incoming().diff(existing()).affectedKeys().hasOnly(['currentView', 'status', 'durationMinutes', 'lastActiveAt']))
+      );
+      allow delete: if isValidId(sessionId) && isAdmin();
+    }
+
+    // Billing invoices
+    match /invoices/{invoiceId} {
+      allow get: if isValidId(invoiceId) && (isBilling() || existing().parentId == request.auth.uid || existing().learnerId == request.auth.uid);
+      allow list: if isBilling() || resource.data.parentId == request.auth.uid || resource.data.learnerId == request.auth.uid;
+      allow create: if isValidId(invoiceId) && isBilling() && isValidInvoice(incoming());
+      allow update: if isValidId(invoiceId) && isBilling() && isValidInvoice(incoming()) && (
+        isAdmin() ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'amountZar', 'dueDate'])
+      );
+      allow delete: if isValidId(invoiceId) && isAdmin();
+    }
+
+    // Meeting requests
+    match /meetings/{meetingId} {
+      allow get: if isValidId(meetingId) && (isStaff() || existing().requesterId == request.auth.uid);
+      allow list: if isStaff() || resource.data.requesterId == request.auth.uid;
+      allow create: if isValidId(meetingId) && isVerified() && isValidMeeting(incoming()) && incoming().requesterId == request.auth.uid && incoming().status == 'requested';
+      allow update: if isValidId(meetingId) && isVerified() && isValidMeeting(incoming()) && (
+        isAdmin() ||
+        (isStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+      );
+      allow delete: if isValidId(meetingId) && isAdmin();
+    }
+
+    // Immutable audit log
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidAuditLog(incoming()) && incoming().actorId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Direct messages
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && (isAdmin() || existing().senderId == request.auth.uid || existing().recipientId == request.auth.uid);
+      allow list: if isAdmin() || resource.data.senderId == request.auth.uid || resource.data.recipientId == request.auth.uid;
+      allow create: if isValidId(messageId) && isVerified() && isValidMessage(incoming()) && incoming().senderId == request.auth.uid;
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // Connection check doc
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

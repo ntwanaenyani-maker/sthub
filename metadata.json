@@ -1,0 +1,8 @@
+{
+  "name": "SteamHub",
+  "description": "STEAM4Kids role-based learning hub, innovator toolkit, admin analytics dashboard, and offline-ready PWA with push notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
